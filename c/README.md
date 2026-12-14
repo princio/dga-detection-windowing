@@ -1,6 +1,7 @@
-# windowing
+# windowing (C)
 
-The host-detection engine: it turns a stream of individually-scored DNS messages into
+The first version of the windowing, whose slowest part later moved to
+[SQL](../README.md#how-it-evolved). The host-detection engine: it turns a stream of individually-scored DNS messages into
 per-window scores, sweeps a parameter space over those scores, and evaluates the result
 with *k*-fold cross-validation.
 
@@ -24,16 +25,14 @@ depends on both previous steps.
 `[0, fnreq_max]` into contiguous chunks of `wsize` requests, giving
 `N_WINDOWS = (fnreq_max + 1) / wsize` windows (`src/common.h:39`). The `fnreq` counter it
 slices on is the per-capture request sequence number added by this project's fork of
-`dns_parse` (see `../dns_parse/MODIFICATIONS.md`).
+[`dns_parse`](https://github.com/princio/dns_parse).
 
 `wsize` is set at `src/main.c:129` (currently `50`); up to `MAX_WSIZES` (20) sizes can be
 compared in one run. A **source** (`src/source.h`) is one capture — name, galaxy, class,
 day — so windows are per-capture, and a per-host reading only holds for single-host
 captures.
 
-> The separate Python implementation in `../scripts/windowing_ti2016/` uses **hourly**
-> windows with 36 features and is a different thing. The results in `../docs/RESULTS.md` §4
-> come from that one, not from this engine.
+> The later queries in [`../sql/`](../sql) use **hourly** windows instead.
 
 ## How a window is scored
 
@@ -83,7 +82,7 @@ rather than within a sweep.
   often* — a DGA generates many distinct names, so `unique=1` emphasises breadth.
 - **`ninf` / `pinf`** bound the influence of a saturated classifier output. `0` disables
   the contribution entirely; `-150` / `150` let one certain verdict carry a whole window.
-- **`nn`** connects back to the §2 result in `../docs/RESULTS.md`: the sub-model that wins
+- **`nn`** selects the sub-model: the one that wins
   on isolated domains is not automatically the one that wins on aggregated windows.
 - **`wl_rank` / `wl_value`** are the false-positive brake. Popular domains are common in
   benign traffic and dominate any sum; whitelisting overrides their logit outright rather
@@ -94,7 +93,7 @@ rather than within a sweep.
   NXDOMAIN. It is swept at `0` only, so **this idea is defined but untested**.
 
 All 7,680 configurations are evaluated in a **single pass over the messages** — the config
-loop is nested inside the per-message loop (`src/stratosphere.c:190-196`), so the data is
+loop is nested inside the per-message loop (`src/stratosphere.c:189-195`), so the data is
 read once, not 7,680 times. Results are cached with a SHA-256 of their contents stored
 alongside and verified on reload (`src/gatherer2.c:218-250`).
 
@@ -104,17 +103,20 @@ alongside and verified on reload (`src/gatherer2.c:218-250`).
 
 ```sh
 make prod      # -> bin/binary_prod
-make debug     # -> bin/binary_debug
+make           # -> bin/binary, with debug symbols
 ```
 
 Requires `libpq` (PostgreSQL headers at `-I/usr/include/postgresql/`), `libssl`,
-`libncurses`. Configuration lives in `project.conf`.
+`libncurses`. The results go in the directory given as argument, which must end with `/`. Configuration lives in `project.conf`.
 
 > The database name (`dns2`) and some output paths are hardcoded in
-> `src/stratosphere*.c` and `src/main.c`. See `../docs/SETUP.md`.
+> `src/stratosphere*.c` and `src/main.c`.
 
-# Code conduct
+## Code conventions
 
-## Function declaration
+Function parameters are ordered inputs-first: everything the function only reads,
+then everything it writes to.
 
-[name]([...unmodified-variables], [...modified-variables]);
+```c
+name([...unmodified-variables], [...modified-variables]);
+```
