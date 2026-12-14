@@ -242,7 +242,7 @@ void stratosphere_apply(RWindowing windowing) {
     pthread_t producer;
     pthread_t consumers[WQUEUE_NTHREADS];
 
-    CLOCK_START(memazzo);
+    CLOCK_START(apply_messages);
     {
         pthread_create(&producer, NULL, stratosphere_apply_producer, &producer_args);
 
@@ -260,13 +260,13 @@ void stratosphere_apply(RWindowing windowing) {
             pthread_join(consumers[i], NULL);
         }
     }
-    CLOCK_END(memazzo);
+    CLOCK_END(apply_messages);
 
 /*
     if (0) { //test
         RWindowing windowing_test = windowings_create(windowing->wsize, source);
 
-        CLOCK_START(memazzodavvero);
+        CLOCK_START(apply_messages_test);
         for (int r = 0; r < nrows; r++) {
             DNSMessage message;
             parse_message(pgresult, r, &message);
@@ -282,7 +282,7 @@ void stratosphere_apply(RWindowing windowing) {
                 wcount++;
             }
         }
-        CLOCK_END(memazzo);
+        CLOCK_END(apply_messages_test);
         for (size_t idxwindow = 0; idxwindow < windowing->windowmany->number; idxwindow++) {
             for (size_t idxconfig = 0; idxconfig < suite.configs.number; idxconfig++) {
                 WApply* wapply1 = & windowing->windowmany->_[idxwindow]->applies._[idxconfig];

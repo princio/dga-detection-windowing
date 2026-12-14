@@ -456,7 +456,7 @@ void stratosphere_window_apply() {
     pthread_t producer;
     pthread_t consumers[SWQUEUE_NTHREADS];
 
-    CLOCK_START(memazzo);
+    CLOCK_START(apply_messages);
     {
         pthread_create(&producer, NULL, stratosphere_window_apply_producer, &producer_args);
 
@@ -473,7 +473,7 @@ void stratosphere_window_apply() {
             pthread_join(consumers[i], NULL);
         }
     }
-    CLOCK_END(memazzo);
+    CLOCK_END(apply_messages);
 
     pthread_mutex_destroy(&queue.mutex);
 }
