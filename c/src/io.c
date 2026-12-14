@@ -11,6 +11,7 @@
 #include <openssl/sha.h>
 
 char windowing_iodir[PATH_MAX];
+int __io__debug;
 
 int io_setdir(char dir[PATH_MAX]) {
     strcpy(windowing_iodir, dir);

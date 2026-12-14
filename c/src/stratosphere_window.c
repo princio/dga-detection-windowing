@@ -9,7 +9,6 @@
 
 #include <ncurses.h>
 #include <libpq-fe.h>
-#include <15/server/catalog/pg_type_d.h>
 
 #include <assert.h>
 #include <math.h>

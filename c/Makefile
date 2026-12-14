@@ -153,11 +153,13 @@ prod: $(PRODOBJECTS)
 
 # Rule for object binaries compilation
 $(ALLLIBDIR)/%.o: $(SRCDIR)/%.$(SRCEXT)
+	@mkdir -p $(ALLLIBDIR) $(BINDIR)
 	@echo -en "$(BROWN)CC $(END_COLOR)";
 	$(CC) -c $^ -o $@ $(DEBUG) $(CFLAGS) $(LIBS)
 
 # Rule for object binaries compilation
 $(PRODLIBDIR)/%.o: $(SRCDIR)/%.$(SRCEXT)
+	@mkdir -p $(PRODLIBDIR) $(BINDIR)
 	@echo -en "$(BROWN)CC $(END_COLOR)";
 	$(CC) -c $^ -o $@ $(PROD_CFLAGS) $(LIBS)
 

@@ -121,8 +121,8 @@ typedef struct ConfigApplied {
 
 MAKEMANY(ConfigApplied);
 
-char WINDOWING_NAMES[3][10];
-char NN_NAMES[11][10];
+extern char WINDOWING_NAMES[3][10];
+extern char NN_NAMES[11][10];
 
 
 typedef struct ConfigSuite {

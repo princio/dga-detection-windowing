@@ -23,7 +23,7 @@ extern char windowing_iodir[PATH_MAX];
 #define FWR(R, A) { if (R) freadN((void*) &A, sizeof(A), file); else fwriteN((void*) &A, sizeof(A), file); }
 
 
-int __io__debug;
+extern int __io__debug;
 #ifdef IO_DEBUG
 FILE* __io__log;
 
