@@ -1,6 +1,7 @@
--- The views and functions behind the hourly windows, exported with pg_dump from the
--- database (28 October 2025). message3, pcap, dn, whitelist1, dn_nn_all and dac_dn_m3
--- must already exist; the views are created empty, so refresh them before use.
+-- The views, indexes and functions behind the hourly windows, from the database
+-- schema (28 October 2025). message3 is in messages.sql; pcap, dn, whitelist1,
+-- dn_nn_all and dac_dn_m3 must already exist. The views are created empty:
+-- refresh them before use.
 
 CREATE MATERIALIZED VIEW public.bigdn_m3_2 AS
  SELECT dn.id,
@@ -112,6 +113,15 @@ CREATE MATERIALIZED VIEW public.m3_dn_hour AS
     hour
    FROM public.message3 m
   WITH NO DATA;
+
+CREATE INDEX bigdn_m3_2_id_idx ON public.bigdn_m3_2 USING btree (id);
+CREATE INDEX bigdn_m3_3_id_idx ON public.bigdn_m3_3 USING btree (id);
+CREATE INDEX bigdn_m3_3_id_regex_check_eps1_p1_logit1_dac_family_rank1_idx ON public.bigdn_m3_3 USING btree (id) INCLUDE (regex_check, eps1, p1, logit1, dac_family_rank1);
+CREATE INDEX bigdn_m3_3_idrank_regex_check_eps1_p1_logit1_dac_family_rank1_i ON public.bigdn_m3_3 USING btree (id, dac_family_rank1) INCLUDE (regex_check, eps1, p1, logit1, dac_family_rank1);
+CREATE INDEX m3_dn_hour_dn_id_idx ON public.m3_dn_hour USING btree (dn_id);
+CREATE INDEX m3_dn_hour_hour_idx ON public.m3_dn_hour USING btree (hour);
+CREATE INDEX m3_rn_id_rn_rn_qr_rcode_rn_mac_qr_rcode_rn_mac_idx ON public.m3_rn USING btree (id) INCLUDE (rn, rn_qr_rcode, rn_mac_qr_rcode, rn_mac);
+CREATE INDEX m3_rn_pcap_id_id_idx ON public.m3_rn USING btree (pcap_id, id);
 
 CREATE FUNCTION public.get_window_all2(pday integer, window_length integer, idxwindow integer) RETURNS TABLE(id bigint, seconds double precision, pcap_id bigint, dn_id bigint, day integer, rn bigint, rn_qr bigint, rn_qr_rcode bigint, rn_mac bigint, rn_mac_qr bigint, rn_mac_qr_rcode bigint, dac_family text, rcode integer, mac text, ip text, dac_rank integer, wl_rank integer, dn_rank integer, eps1 double precision, eps2 double precision, eps3 double precision, eps4 double precision, lambda1 double precision, lambda2 double precision, lambda3 double precision, lambda4 double precision)
     LANGUAGE plpgsql
