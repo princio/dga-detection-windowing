@@ -1,4 +1,4 @@
-# windowing
+# dga-detection-windowing
 
 `C` · `SQL` · `PostgreSQL` · `libpq` · `pthreads` · `OpenSSL` · `Valgrind`
 
