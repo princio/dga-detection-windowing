@@ -5,7 +5,8 @@
 **Looks for computers infected by malware, from the internet names they request.**
 
 I designed and wrote it during my PhD, first in C and then in SQL, to analyse about
-**393 million DNS messages** from a university network.
+**393 million DNS messages** from a university network, the
+[TI-2016 DNS dataset](https://doi.org/10.21227/9ync-vv09).
 
 ## From C to SQL
 
@@ -64,7 +65,7 @@ DNS messages  →  windows  →  numbers for each window  →  infected or not?
 | A window is | a fixed number of requests, such as 50 | a span of time, such as one hour |
 | Computed for | a capture | a network, or each host in it |
 | Result | the sum of the LSTM logits, for each combination of parameters | metrics: queries, names that do not exist, names that look generated, repetitions per name |
-| Data | the public CTU captures (CTU-13 and CTU-SME) | ten days of traffic of a university network |
+| Data | the public CTU captures (CTU-13 and CTU-SME) | [TI-2016 DNS dataset](https://doi.org/10.21227/9ync-vv09): ten days of a university network |
 
 The parameter sweep and the cross-validation exist only in C. The first SQL query,
 [`example_windowing_select.sql`](sql/example_windowing_select.sql), still uses
@@ -97,8 +98,8 @@ make -C c prod        # -> c/bin/binary_prod
 - **Recognising infected hosts remains an open problem.** This code prepares and
   measures the windows; the labelled examples were too few for a reliable
   detector.
-- **It does not run without the database**, which cannot be distributed: the
-  traffic is private and the malware families come from
+- **It does not run without the database**, which is not included: the traffic is the
+  [TI-2016 DNS dataset](https://doi.org/10.21227/9ync-vv09) (Singh et al., IEEE Dataport, 2019), and the malware families come from
   [DGArchive](https://dgarchive.caad.fkie.fraunhofer.de/), which is licensed.
 - The C engine has the database connection and some output paths written in the
   code, and is set to a reduced run: 8 combinations and 5 captures.
